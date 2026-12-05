@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import { Alert, EmptyState } from "../components/Alert";
+import { AnimationImage } from "../components/AnimationImage";
 import { FolderTree } from "../components/FolderTree";
 import { PageHeader } from "../components/PageHeader";
 import { SourceEditor } from "../components/SourceEditor";
@@ -178,11 +179,12 @@ export function RepositoriesPage() {
   const status = detail?.indexing_status ?? "";
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-8">
+    <div className="cm-stage mx-auto flex max-w-6xl flex-col gap-8">
       <PageHeader
         kicker="Index"
         title="Repositories"
         lede="Connect a public GitHub repository. CodeMind indexes its source so you can search it and ask questions about it."
+        action={<AnimationImage scene="connect" size="sm" />}
       />
 
       <form onSubmit={(event) => void onConnect(event)} className="flex flex-col gap-3 sm:flex-row">

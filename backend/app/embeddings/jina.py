@@ -2,6 +2,7 @@
 
 import asyncio
 import logging
+import os
 
 import httpx
 
@@ -100,7 +101,8 @@ def embed_texts_locally(texts: list[str], model_name: str, dimensions: int) -> l
     local_name = model_name if "/" in model_name else f"jinaai/{model_name}"
     if _local_model is None or _local_model_name != local_name:
         logger.info("loading local embedding model %s", local_name)
-        _local_model = TextEmbedding(model_name=local_name, threads=1)
+        cache_dir = os.environ.get("FASTEMBED_CACHE_PATH") or None
+        _local_model = TextEmbedding(model_name=local_name, threads=1, cache_dir=cache_dir)
         _local_model_name = local_name
     vectors = [
         list(map(float, vector))

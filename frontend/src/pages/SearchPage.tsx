@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 
 import { Alert, EmptyState } from "../components/Alert";
+import { AnimationImage } from "../components/AnimationImage";
 import { PageHeader } from "../components/PageHeader";
 import { listRepositories } from "../services/repositories";
 import { searchRepository, type SearchHit } from "../services/search";
@@ -76,11 +77,12 @@ export function SearchPage() {
   }
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-8">
+    <div className="cm-stage mx-auto flex max-w-5xl flex-col gap-8">
       <PageHeader
         kicker="Retrieval"
         title="Search"
         lede="Search a ready repository by meaning and by symbol name. Results are stored chunks with file paths and line numbers."
+        action={<AnimationImage scene="search" size="sm" />}
       />
 
       {error ? <Alert>{error}</Alert> : null}
@@ -155,7 +157,7 @@ function SearchResults({ hits }: { hits: SearchHit[] }) {
     return <EmptyState>No matching chunks.</EmptyState>;
   }
   return (
-    <ol className="border-t border-line">
+    <ol className="cm-list border-t border-line">
       {hits.map((hit, index) => {
         const open = hit.chunk_id === openId;
         return (
@@ -177,7 +179,7 @@ function SearchResults({ hits }: { hits: SearchHit[] }) {
               <p className="font-mono text-xs uppercase tracking-wider text-mute">{open ? "Hide" : "Show"}</p>
             </button>
             {open ? (
-              <>
+              <div className="cm-reveal">
                 <p className="font-mono text-[0.68rem] uppercase tracking-wider text-mute">
                   {hit.symbol_type}
                   {hit.rerank_score === null ? "" : " · reranked"}
@@ -187,7 +189,7 @@ function SearchResults({ hits }: { hits: SearchHit[] }) {
                 <pre className="mt-3 overflow-x-auto whitespace-pre-wrap pb-4 font-mono text-xs leading-5 text-mute">
                   {hit.code_content}
                 </pre>
-              </>
+              </div>
             ) : null}
           </li>
         );

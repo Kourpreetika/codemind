@@ -65,9 +65,26 @@ class Settings(BaseSettings):
         return path.resolve()
 
     @property
+    def uses_ssl(self) -> bool:
+        url = self.database_url
+        return "sslmode=require" in url or "neon.tech" in url
+
+    @property
+    def async_database_url(self) -> str:
+        """asyncpg URL. Hosted Postgres URLs often use the postgres:// scheme."""
+        url = self.database_url
+        if url.startswith("postgres://"):
+            url = "postgresql://" + url.removeprefix("postgres://")
+        if url.startswith("postgresql://"):
+            url = "postgresql+asyncpg://" + url.removeprefix("postgresql://")
+        return _without_driver_query(url)
+
+    @property
     def database_url_sync(self) -> str:
         """SQLAlchemy URL for Alembic, which uses a synchronous driver."""
         url = self.database_url
+        if url.startswith("postgres://"):
+            url = "postgresql://" + url.removeprefix("postgres://")
         if url.startswith("postgresql+asyncpg://"):
             return "postgresql+psycopg://" + url.removeprefix("postgresql+asyncpg://")
         if url.startswith("postgresql://"):
@@ -77,6 +94,20 @@ class Settings(BaseSettings):
     @property
     def cors_origin_list(self) -> list[str]:
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+
+
+def _without_driver_query(url: str) -> str:
+    if "?" not in url:
+        return url
+    base, query = url.split("?", 1)
+    kept = [
+        part
+        for part in query.split("&")
+        if part and not part.startswith(("sslmode=", "channel_binding="))
+    ]
+    if not kept:
+        return base
+    return f"{base}?{'&'.join(kept)}"
 
 
 @lru_cache

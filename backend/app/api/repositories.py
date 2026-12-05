@@ -29,7 +29,7 @@ from app.schemas.repository import (
     RepositorySummary,
     StructureReport,
 )
-from app.services.workspace import WorkspacePathError, read_workspace_file
+from app.services.workspace import WorkspacePathError, fetch_github_file, read_workspace_file
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/repositories")
@@ -239,13 +239,23 @@ async def read_file(
     )
     if stored is None:
         raise HTTPException(status_code=404, detail="That file is not in the index.")
+    repository = await session.get(Repository, repo_id)
     workspace = get_settings().workspace_root / str(repo_id)
     try:
         content = read_workspace_file(workspace, path)
     except WorkspacePathError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except FileNotFoundError:
-        raise HTTPException(status_code=404, detail="The indexed file is no longer in the workspace.") from None
+        if repository is None:
+            raise HTTPException(status_code=404, detail="The indexed file is no longer in the workspace.") from None
+        ref = repository.commit_hash or repository.branch
+        try:
+            content = await fetch_github_file(repository.owner, repository.name, ref, path)
+        except (WorkspacePathError, FileNotFoundError):
+            raise HTTPException(
+                status_code=404,
+                detail="The indexed file is no longer in the workspace.",
+            ) from None
     return FileContentResponse(
         file_path=stored.file_path,
         language=stored.language,

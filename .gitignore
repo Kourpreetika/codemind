@@ -27,6 +27,7 @@ workspace/
 .DS_Store
 .idea/
 .vscode/
+.vercel/
 
 # Logs
 *.log

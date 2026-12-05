@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { Alert, EmptyState } from "../components/Alert";
+import { AnimationImage } from "../components/AnimationImage";
 import { PageHeader } from "../components/PageHeader";
 import { SourceEditor } from "../components/SourceEditor";
 import {
@@ -199,11 +200,12 @@ export function ChatPage() {
   }
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="cm-stage flex flex-col gap-8">
       <PageHeader
         kicker="Workspace"
         title="Chat"
         lede="Ask a question about a ready repository. The reply answers that question."
+        action={<AnimationImage scene="ask" size="sm" />}
       />
 
       {error ? <Alert>{error}</Alert> : null}
@@ -284,10 +286,10 @@ export function ChatPage() {
       ) : null}
 
       {asked ? (
-        <section ref={answerRef} className="max-w-3xl border border-line bg-panel px-5 py-5">
+        <section key={asked} ref={answerRef} className="cm-swap max-w-3xl border border-line bg-panel px-5 py-5">
           <p className="font-serif text-2xl leading-snug text-ivory">{asked}</p>
           {asking ? (
-            <p className="mt-3 text-sm text-ivory" role="status">
+            <p className="cm-wait mt-3 text-sm text-ivory" role="status">
               Answering…
             </p>
           ) : null}

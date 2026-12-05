@@ -21,6 +21,7 @@ export function PageHeader({
           {title}
         </h1>
         <p className="mt-3 max-w-xl text-[1.02rem] leading-7 text-mute">{lede}</p>
+        <div className="cm-rule max-w-xs" aria-hidden="true" />
       </div>
       {action}
     </header>

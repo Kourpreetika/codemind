@@ -2,6 +2,7 @@ import { GitBranch, MessageSquareQuote } from "lucide-react";
 import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 
+import { AnimationImage } from "../components/AnimationImage";
 import { PageHeader } from "../components/PageHeader";
 
 const STEPS = [
@@ -61,11 +62,12 @@ export function AboutPage() {
   }
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-10">
+    <div className="cm-stage mx-auto flex max-w-5xl flex-col gap-10">
       <PageHeader
         kicker="About"
         title="Ask a repository, then see the line"
         lede="CodeMind indexes a public GitHub repository and answers from that source. Every claim you can check points back to a file and a line range."
+        action={<AnimationImage scene="hero" />}
       />
 
       <section aria-label="Who it is for and what you can do" className="grid gap-px bg-line sm:grid-cols-2">
@@ -140,20 +142,18 @@ export function AboutPage() {
           })}
         </div>
 
-        <div
-          id="step-panel"
-          role="tabpanel"
-          aria-labelledby={`step-tab-${step.id}`}
-          className="border-l-2 border-copper pl-4"
-        >
-          <h3 className="font-serif text-2xl text-ivory">{step.title}</h3>
-          <p className="mt-2 max-w-2xl text-sm leading-7 text-mute">{step.body}</p>
-          <Link
-            to={STEP_LINKS[step.id].to}
-            className="mt-4 inline-flex min-h-11 items-center text-sm text-ivory underline decoration-copper underline-offset-4 hover:text-copper"
-          >
-            {STEP_LINKS[step.id].label}
-          </Link>
+        <div key={step.id} className="cm-swap grid items-start gap-6 sm:grid-cols-[minmax(0,1fr)_220px]">
+          <div id="step-panel" role="tabpanel" aria-labelledby={`step-tab-${step.id}`} className="border-l-2 border-copper pl-4">
+            <h3 className="font-serif text-2xl text-ivory">{step.title}</h3>
+            <p className="mt-2 max-w-2xl text-sm leading-7 text-mute">{step.body}</p>
+            <Link
+              to={STEP_LINKS[step.id].to}
+              className="mt-4 inline-flex min-h-11 items-center text-sm text-ivory underline decoration-copper underline-offset-4 hover:text-copper"
+            >
+              {STEP_LINKS[step.id].label}
+            </Link>
+          </div>
+          <AnimationImage scene={step.id} />
         </div>
       </section>
 
@@ -174,7 +174,7 @@ export function AboutPage() {
 
 function IntroItem({ icon, title, text }: { icon: ReactNode; title: string; text: string }) {
   return (
-    <article className="bg-panel px-5 py-6">
+    <article className="cm-card bg-panel px-5 py-6">
       <div className="text-copper">{icon}</div>
       <h2 className="mt-3 font-serif text-xl text-ivory">{title}</h2>
       <p className="mt-2 text-sm leading-6 text-mute">{text}</p>
@@ -197,12 +197,18 @@ function FlowDiagram({ activeIndex, onSelect }: { activeIndex: number; onSelect:
           Connect a repository, explore it, search it, ask a question, and read the file behind the answer. Part{" "}
           {activeIndex + 1}, {labels[activeIndex]}, is highlighted.
         </desc>
-        <line x1="48" y1="58" x2="592" y2="58" stroke="#4a4036" strokeWidth="2" />
+        <line className="cm-flow-line" x1="48" y1="58" x2="592" y2="58" stroke="#e4a04a" strokeWidth="2" />
+        <circle className="cm-traveler" r="4.5" cy="58" fill="#f7f2ea">
+          <animate attributeName="cx" values="48;592;48" dur="9s" repeatCount="indefinite" />
+        </circle>
         {labels.map((label, index) => {
           const x = 48 + index * 136;
           const active = index === activeIndex;
           return (
             <g key={label} className="cursor-pointer" onClick={() => onSelect(index)}>
+              {active ? (
+                <circle className="cm-node-ring" cx={x} cy="58" r="16" fill="none" stroke="#e4a04a" strokeWidth="2" />
+              ) : null}
               <circle cx={x} cy="58" r={active ? 16 : 11} fill={active ? "#e4a04a" : "#261f19"} stroke="#e4a04a" strokeWidth="2" />
               <text
                 x={x}
