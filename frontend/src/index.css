@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Fraunces", ui-serif, Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --color-ink: #171410;
+  --color-rail: #100e0c;
+  --color-panel: #261f19;
+  --color-line: #4a4036;
+  --color-ivory: #f7f2ea;
+  --color-mute: #c4b5a6;
+  --color-copper: #e4a04a;
+  --color-sage: #b4cba8;
+  --color-clay: #e59b90;
+  --color-warn: #e8c98a;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(ellipse 70% 42% at 88% -8%, rgba(228, 160, 74, 0.1), transparent 52%),
+    var(--color-ink);
+  color: var(--color-ivory);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.6;
+  letter-spacing: -0.011em;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-serif {
+  font-optical-sizing: auto;
+  letter-spacing: -0.03em;
+}
+
+::selection {
+  background: rgba(228, 160, 74, 0.38);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-copper);
+  outline-offset: 2px;
+}
+
+.cm-cited-line {
+  background: rgba(228, 160, 74, 0.22);
+}
+
+.cm-page {
+  animation: cm-rise 280ms ease;
+}
+
+@keyframes cm-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+a,
+button,
+summary,
+input,
+textarea,
+select {
+  transition:
+    color 160ms ease,
+    background-color 160ms ease,
+    border-color 160ms ease,
+    transform 160ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
